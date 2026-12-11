@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My QR codes')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>My QR codes</h1>
+      <p class="sub">Link badlo, QR wahi rehta hai.</p>
+    </div>
+    <a class="btn" th:href="@{/qr/new}">New QR code</a>
+  </div>
+
+  <div class="panel empty" th:if="${#lists.isEmpty(qrs)}">
+    <h2>Abhi koi QR code nahi hai</h2>
+    <p class="sub">Pehla QR banao, jaise apni shop ke menu ka link.</p>
+    <a class="btn" th:href="@{/qr/new}">Create your first QR</a>
+  </div>
+
+  <div class="qr-list">
+    <article class="qr-item" th:each="qr : ${qrs}">
+      <img th:src="@{/img/{c}.png(c=${qr.shortCode})}" th:alt="'QR code for ' + ${qr.title}">
+      <div>
+        <h2 th:text="${qr.title}">Title</h2>
+        <p class="dest" th:text="${qr.destinationUrl}">https://example.com</p>
+        <div class="meta">
+          <span class="scans" th:text="${counts.getOrDefault(qr.id, 0L)} + ' scans'">0 scans</span>
+          <span class="badge" th:classappend="${qr.active} ? 'active' : 'paused'"
+                th:text="${qr.active} ? 'Active' : 'Paused'">Active</span>
+          <span class="badge paused" th:if="${qr.expired}">Expired</span>
+          <span class="badge" th:if="${qr.passwordProtected}">Password</span>
+          <span th:if="${qr.expiresAt != null}"
+                th:text="'Expires ' + ${#temporals.format(qr.expiresAt, 'dd MMM yyyy, HH:mm')}">Expires</span>
+          <span th:if="${qr.maxScans != null}" th:text="'Limit ' + ${qr.maxScans} + ' scans'">Limit</span>
+          <span th:text="${baseUrl} + '/q/' + ${qr.shortCode}">link</span>
+        </div>
+        <div class="actions">
+          <a class="btn small" th:href="@{/qr/{id}/edit(id=${qr.id})}">Edit link</a>
+          <a class="btn small ghost" th:href="@{/qr/{id}/analytics(id=${qr.id})}">Analytics</a>
+          <a class="btn small ghost" th:href="@{/img/{c}.png(c=${qr.shortCode})}"
+             th:download="${qr.shortCode} + '.png'">Download PNG</a>
+          <form th:action="@{/qr/{id}/toggle(id=${qr.id})}" method="post">
+            <button class="btn small ghost" type="submit" th:text="${qr.active} ? 'Pause' : 'Resume'">Pause</button>
+          </form>
+          <form th:action="@{/qr/{id}/delete(id=${qr.id})}" method="post"
+                onsubmit="return confirm('Ye QR aur uska scan data delete ho jayega. Pakka?');">
+            <button class="btn small danger" type="submit">Delete</button>
+          </form>
+        </div>
+
+        <div class="stats" th:attr="data-qr-id=${qr.id}">
+          <p class="stats-empty">Stats load ho rahi hain…</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+<script>
+  (function () {
+    var COLORS = ['#1f4fff', '#0f8a4f', '#f0a24b', '#c2271d', '#7b5cff', '#0fa3b1', '#93a2c2'];
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function deviceChart(map) {
+      var entries = Object.keys(map).map(function (k) { return [k, Number(map[k])]; });
+      var total = entries.reduce(function (a, e) { return a + e[1]; }, 0);
+      var wrap = el('div', 'chart');
+
+      var donut = el('div', 'donut');
+      if (total > 0) {
+        var acc = 0;
+        var stops = entries.map(function (e, i) {
+          var start = (acc / total) * 100;
+          acc += e[1];
+          var end = (acc / total) * 100;
+          return COLORS[i % COLORS.length] + ' ' + start + '% ' + end + '%';
+        });
+        donut.style.background = 'conic-gradient(' + stops.join(',') + ')';
+      } else {
+        donut.style.background = 'var(--line)';
+      }
+      wrap.appendChild(donut);
+
+      var legend = el('div', 'legend');
+      legend.appendChild(el('div', 'legend-title', 'Device'));
+      if (!entries.length) {
+        legend.appendChild(el('p', 'stats-empty', 'Abhi koi scan nahi.'));
+      } else {
+        entries.forEach(function (e, i) {
+          var row = el('div', 'row');
+          var name = el('span', 'name');
+          var dot = el('span', 'dot');
+          dot.style.background = COLORS[i % COLORS.length];
+          name.appendChild(dot);
+          name.appendChild(document.createTextNode(e[0]));
+          row.appendChild(name);
+          row.appendChild(el('span', 'val', e[1]));
+          legend.appendChild(row);
+        });
+      }
+      wrap.appendChild(legend);
+      return wrap;
+    }
+
+    function miniList(label, map) {
+      var box = el('div', 'mini');
+      box.appendChild(el('div', 'mini-label', label));
+      var keys = Object.keys(map);
+      if (!keys.length) {
+        box.appendChild(el('p', 'stats-empty', '—'));
+        return box;
+      }
+      keys.forEach(function (k) {
+        var row = el('div', 'mini-row');
+        row.appendChild(el('span', null, k));
+        row.appendChild(el('span', 'val', map[k]));
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    function render(box, data) {
+      box.textContent = '';
+      box.appendChild(deviceChart(data.device || {}));
+      var cols = el('div', 'stats-cols');
+      cols.appendChild(miniList('OS', data.os || {}));
+      cols.appendChild(miniList('Browser', data.browser || {}));
+      box.appendChild(cols);
+    }
+
+    document.querySelectorAll('.stats').forEach(function (box) {
+      var id = box.getAttribute('data-qr-id');
+      fetch('/api/qr/' + encodeURIComponent(id) + '/stats', { headers: { 'Accept': 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) { render(box, data); })
+        .catch(function () {
+          box.textContent = '';
+          box.appendChild(el('p', 'stats-empty', 'Stats load nahi hui. Page refresh karo.'));
+        });
+    });
+  })();
+</script>
+</body>
+</html>

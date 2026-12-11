@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <h1>Admin panel</h1>
+      <p class="sub">Saare users aur QR codes ek jagah.</p>
+    </div>
+  </div>
+
+  <div class="adm-grid">
+    <section class="panel">
+      <p class="an-label">Users</p>
+      <p class="an-big" th:text="${totalUsers}">0</p>
+    </section>
+    <section class="panel">
+      <p class="an-label">QR codes</p>
+      <p class="an-big" th:text="${totalQrs}">0</p>
+    </section>
+    <section class="panel">
+      <p class="an-label">Total scans</p>
+      <p class="an-big" th:text="${totalScans}">0</p>
+    </section>
+  </div>
+
+  <h2 class="admin-h2">Users</h2>
+  <div class="panel table-wrap">
+    <table class="data">
+      <thead>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>QRs</th><th>Scans</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.name()}">Name</td>
+        <td th:text="${u.email()}">email</td>
+        <td th:text="${u.role()}">USER</td>
+        <td th:text="${u.qrCount()}">0</td>
+        <td th:text="${u.scanCount()}">0</td>
+        <td th:text="${#temporals.format(u.createdAt(), 'dd MMM yyyy')}">date</td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(users)}">
+        <td colspan="6" class="stats-empty">Abhi koi user nahi.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="admin-h2">All QR codes</h2>
+  <div class="panel table-wrap">
+    <table class="data">
+      <thead>
+      <tr><th>Title</th><th>Owner</th><th>Short link</th><th>Scans</th><th>Status</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+      <tr th:each="qr : ${qrs}">
+        <td th:text="${qr.title}">Title</td>
+        <td th:text="${qr.owner.email}">owner</td>
+        <td th:text="'/q/' + ${qr.shortCode}">/q/code</td>
+        <td th:text="${perQr.getOrDefault(qr.id, 0L)}">0</td>
+        <td>
+          <span class="badge" th:classappend="${qr.active} ? 'active' : 'paused'"
+                th:text="${qr.active} ? 'Active' : 'Paused'">Active</span>
+          <span class="badge paused" th:if="${qr.expired}">Expired</span>
+        </td>
+        <td th:text="${#temporals.format(qr.createdAt, 'dd MMM yyyy')}">date</td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(qrs)}">
+        <td colspan="6" class="stats-empty">Abhi koi QR nahi.</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

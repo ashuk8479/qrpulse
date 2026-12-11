@@ -1,0 +1,33 @@
+databases:
+  - name: qrpulse-db
+    plan: free
+    databaseName: qrpulse
+    user: qrpulse
+
+services:
+  - type: web
+    name: qrpulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: qrpulse-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: qrpulse-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: qrpulse-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: qrpulse-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: qrpulse-db
+          property: password

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Password required')}"></head>
+<body>
+<main class="narrow">
+  <div class="panel">
+    <h1>Ye QR protected hai</h1>
+    <p class="sub">Aage badhne ke liye password daalo.</p>
+    <div class="msg error" th:if="${error}" th:text="${error}"></div>
+    <form th:action="@{/q/{code}/unlock(code=${code})}" method="post">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" required autofocus>
+      <p>
+        <button class="btn" type="submit">Unlock</button>
+      </p>
+    </form>
+  </div>
+</main>
+</body>
+</html>

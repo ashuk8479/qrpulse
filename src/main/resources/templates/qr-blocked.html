@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('QR not available')}"></head>
+<body>
+<main class="narrow">
+  <div class="panel">
+    <h1>QR kaam nahi kar raha</h1>
+    <p class="sub" th:text="${message}">Ye QR code abhi available nahi hai.</p>
+    <p><a class="btn ghost" th:href="@{/}">QRPulse home</a></p>
+  </div>
+</main>
+</body>
+</html>

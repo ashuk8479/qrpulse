@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Analytics')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="wrap">
+  <div class="head">
+    <div>
+      <p class="sub" style="margin-bottom:4px"><a th:href="@{/dashboard}">&larr; My QR codes</a></p>
+      <h1 th:text="${qr.title}">QR title</h1>
+      <p class="sub" th:text="${qr.destinationUrl}">https://example.com</p>
+    </div>
+    <a class="btn" th:href="@{/qr/{id}/edit(id=${qr.id})}">Edit link</a>
+  </div>
+
+  <div class="an-grid">
+    <section class="panel an-total">
+      <p class="an-label">Total scans</p>
+      <p class="an-big" th:text="${totalScans}">0</p>
+      <p class="sub" style="margin:0" th:text="${baseUrl} + '/q/' + ${qr.shortCode}">link</p>
+    </section>
+
+    <section class="panel">
+      <p class="an-label">Device</p>
+      <div id="deviceBox" class="stats-empty">Loading…</div>
+    </section>
+
+    <section class="panel an-wide">
+      <p class="an-label">Scans — last 14 days</p>
+      <div id="dailyBox" class="stats-empty">Loading…</div>
+    </section>
+
+    <section class="panel">
+      <p class="an-label">OS</p>
+      <div id="osBox" class="stats-empty">Loading…</div>
+    </section>
+
+    <section class="panel">
+      <p class="an-label">Browser</p>
+      <div id="browserBox" class="stats-empty">Loading…</div>
+    </section>
+  </div>
+</main>
+<script th:inline="javascript">
+  (function () {
+    var QR_ID = /*[[${qr.id}]]*/ 0;
+    var COLORS = ['#1f4fff', '#0f8a4f', '#f0a24b', '#c2271d', '#7b5cff', '#0fa3b1', '#93a2c2'];
+
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function entries(map) {
+      return Object.keys(map).map(function (k) { return [k, Number(map[k])]; });
+    }
+
+    function donut(map, size) {
+      var rows = entries(map);
+      var total = rows.reduce(function (a, e) { return a + e[1]; }, 0);
+      var wrap = el('div', 'chart');
+      var d = el('div', 'donut');
+      d.style.width = size + 'px';
+      d.style.height = size + 'px';
+      if (total > 0) {
+        var acc = 0;
+        d.style.background = 'conic-gradient(' + rows.map(function (e, i) {
+          var start = (acc / total) * 100;
+          acc += e[1];
+          return COLORS[i % COLORS.length] + ' ' + start + '% ' + (acc / total) * 100 + '%';
+        }).join(',') + ')';
+      } else {
+        d.style.background = 'var(--line)';
+      }
+      wrap.appendChild(d);
+
+      var legend = el('div', 'legend');
+      if (!rows.length) {
+        legend.appendChild(el('p', 'stats-empty', 'Abhi koi scan nahi.'));
+      }
+      rows.forEach(function (e, i) {
+        var row = el('div', 'row');
+        var name = el('span', 'name');
+        var dot = el('span', 'dot');
+        dot.style.background = COLORS[i % COLORS.length];
+        name.appendChild(dot);
+        name.appendChild(document.createTextNode(e[0]));
+        row.appendChild(name);
+        row.appendChild(el('span', 'val', e[1]));
+        legend.appendChild(row);
+      });
+      wrap.appendChild(legend);
+      return wrap;
+    }
+
+    function list(map) {
+      var rows = entries(map);
+      if (!rows.length) return el('p', 'stats-empty', 'Abhi koi scan nahi.');
+      var box = el('div', 'mini');
+      rows.forEach(function (e) {
+        var row = el('div', 'mini-row');
+        row.appendChild(el('span', null, e[0]));
+        row.appendChild(el('span', 'val', e[1]));
+        box.appendChild(row);
+      });
+      return box;
+    }
+
+    function bars(daily) {
+      var keys = Object.keys(daily);
+      var max = keys.reduce(function (m, k) { return Math.max(m, Number(daily[k])); }, 0);
+      var wrap = el('div', 'bars');
+      keys.forEach(function (k) {
+        var value = Number(daily[k]);
+        var col = el('div', 'bar-col');
+        var track = el('div', 'bar-track');
+        var bar = el('div', 'bar');
+        if (value === 0) {
+          bar.className = 'bar zero';
+          bar.style.height = '2px';
+        } else {
+          bar.style.height = Math.max(4, (value / max) * 100) + '%';
+          bar.appendChild(el('span', 'bar-val', value));
+        }
+        track.appendChild(bar);
+        col.appendChild(track);
+        col.appendChild(el('span', 'bar-day', k.slice(8)));
+        col.title = k + ': ' + value + ' scans';
+        wrap.appendChild(col);
+      });
+      return wrap;
+    }
+
+    function fill(id, node) {
+      var box = document.getElementById(id);
+      box.textContent = '';
+      box.className = '';
+      box.appendChild(node);
+    }
+
+    fetch('/api/qr/' + QR_ID + '/stats', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        fill('deviceBox', donut(data.device || {}, 140));
+        fill('dailyBox', bars(data.daily || {}));
+        fill('osBox', list(data.os || {}));
+        fill('browserBox', list(data.browser || {}));
+      })
+      .catch(function () {
+        fill('deviceBox', el('p', 'stats-empty', 'Stats load nahi hui. Page refresh karo.'));
+      });
+  })();
+</script>
+</body>
+</html>

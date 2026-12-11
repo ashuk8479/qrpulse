@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${qr != null} ? 'Edit QR' : 'New QR')}"></head>
+<body>
+<header th:replace="~{fragments :: nav}"></header>
+<main class="narrow">
+  <h1 th:text="${qr != null} ? 'Edit QR code' : 'New QR code'">New QR code</h1>
+  <p class="sub" th:if="${qr != null}">Destination badalne se QR image wahi rehti hai.</p>
+  <div class="panel">
+    <div class="msg error" th:if="${error}" th:text="${error}"></div>
+    <form th:action="${qr != null} ? @{/qr/{id}(id=${qr.id})} : @{/qr}" method="post">
+      <label for="title">Name</label>
+      <input id="title" name="title" type="text" maxlength="120" required
+             placeholder="Cafe menu" th:value="${qr != null} ? ${qr.title}">
+      <label for="url">Destination link</label>
+      <input id="url" name="url" type="text" maxlength="2000" required
+             placeholder="https://example.com/menu" th:value="${qr != null} ? ${qr.destinationUrl}">
+
+      <h2 class="form-section">Extra rules (optional)</h2>
+      <p class="sub">Khaali chhodo to koi rok nahi.</p>
+
+      <label for="expiresAt">Expiry date</label>
+      <input id="expiresAt" name="expiresAt" type="datetime-local"
+             th:value="${qr != null && qr.expiresAt != null} ? ${#temporals.format(qr.expiresAt, 'yyyy-MM-dd''T''HH:mm')}">
+      <p class="sub">Is date ke baad QR kaam nahi karega.</p>
+
+      <label for="maxScans">Scan limit</label>
+      <input id="maxScans" name="maxScans" type="number" min="1" step="1" placeholder="jaise 100"
+             th:value="${qr != null} ? ${qr.maxScans}">
+      <p class="sub">Itne scans ke baad QR band ho jayega.</p>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="text" maxlength="60" autocomplete="new-password"
+             th:placeholder="${qr != null && qr.passwordProtected} ? 'Password laga hua hai — badalna ho to naya likho' : 'khaali = password nahi'">
+      <p class="sub">Scan karne wale ko pehle ye password daalna padega.</p>
+      <label class="check" th:if="${qr != null && qr.passwordProtected}">
+        <input type="checkbox" name="clearPassword" value="on"> Password hata do
+      </label>
+
+      <p>
+        <button class="btn" type="submit" th:text="${qr != null} ? 'Save changes' : 'Create QR'">Create QR</button>
+        <a class="btn ghost" th:href="@{/dashboard}">Cancel</a>
+      </p>
+    </form>
+  </div>
+</main>
+</body>
+</html>
