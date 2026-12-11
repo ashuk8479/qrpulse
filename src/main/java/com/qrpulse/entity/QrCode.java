@@ -45,6 +45,22 @@ public class QrCode {
     @Column(name = "password_hash", length = 100)
     private String passwordHash;
 
+    /** True matlab scan par seedha redirect nahi, apna contact page khulega. */
+    @Column(name = "landing_enabled")
+    private Boolean landingEnabled;
+
+    @Column(length = 32)
+    private String phone;
+
+    @Column(length = 32)
+    private String whatsapp;
+
+    @Column(name = "maps_url", length = 1024)
+    private String mapsUrl;
+
+    @Column(length = 512)
+    private String description;
+
     public Long getId() { return id; }
     public AppUser getOwner() { return owner; }
     public void setOwner(AppUser owner) { this.owner = owner; }
@@ -64,6 +80,18 @@ public class QrCode {
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
+    public Boolean getLandingEnabled() { return landingEnabled; }
+    public void setLandingEnabled(Boolean landingEnabled) { this.landingEnabled = landingEnabled; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getWhatsapp() { return whatsapp; }
+    public void setWhatsapp(String whatsapp) { this.whatsapp = whatsapp; }
+    public String getMapsUrl() { return mapsUrl; }
+    public void setMapsUrl(String mapsUrl) { this.mapsUrl = mapsUrl; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public boolean isLandingEnabled() { return Boolean.TRUE.equals(landingEnabled); }
     public boolean isActive() { return "ACTIVE".equals(status); }
     public boolean isExpired() { return expiresAt != null && LocalDateTime.now().isAfter(expiresAt); }
     public boolean isPasswordProtected() { return passwordHash != null; }

@@ -5,6 +5,7 @@ import com.qrpulse.repository.QrCodeRepository;
 import com.qrpulse.repository.ScanRepository;
 import com.qrpulse.service.QrImageService;
 import com.qrpulse.service.ScanService;
+import com.qrpulse.util.VCards;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -79,6 +80,11 @@ public class RedirectController {
 
         scanService.record(qr.getId(), truncate(request.getHeader("User-Agent"), 512), clientIp(request));
 
+        if (qr.isLandingEnabled()) {
+            addLandingLinks(model, qr);
+            return "landing";
+        }
+
         response.setStatus(HttpServletResponse.SC_FOUND);
         response.setHeader(HttpHeaders.LOCATION, qr.getDestinationUrl());
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
@@ -111,6 +117,41 @@ public class RedirectController {
         model.addAttribute("code", code);
         model.addAttribute("error", "Password galat hai.");
         return "qr-locked";
+    }
+
+    /** Landing page ka seedha link (share karne ke liye). Scan count nahi badhta. */
+    @GetMapping("/p/{code}")
+    String landing(@PathVariable String code, HttpServletResponse response, Model model) {
+        Optional<QrCode> found = qrRepo.findByShortCode(code);
+        if (found.isEmpty() || !found.get().isActive() || found.get().isExpired()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("message", "Ye QR code abhi available nahi hai.");
+            return "qr-blocked";
+        }
+        addLandingLinks(model, found.get());
+        return "landing";
+    }
+
+    private static void addLandingLinks(Model model, QrCode qr) {
+        model.addAttribute("qr", qr);
+        model.addAttribute("telLink", VCards.telLink(qr.getPhone()));
+        model.addAttribute("waLink", VCards.whatsappLink(qr.getWhatsapp()));
+    }
+
+    /** "Save contact" button: vCard file. */
+    @GetMapping("/p/{code}/vcard")
+    @ResponseBody
+    ResponseEntity<byte[]> vcard(@PathVariable String code) {
+        Optional<QrCode> found = qrRepo.findByShortCode(code);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        QrCode qr = found.get();
+        String card = VCards.build(qr.getTitle(), qr.getPhone(), qr.getDestinationUrl(), qr.getDescription());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + code + ".vcf\"")
+                .contentType(new MediaType("text", "vcard", java.nio.charset.StandardCharsets.UTF_8))
+                .body(card.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     @GetMapping(value = "/img/{code}.png", produces = MediaType.IMAGE_PNG_VALUE)

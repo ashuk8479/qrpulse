@@ -37,6 +37,31 @@
         <input type="checkbox" name="clearPassword" value="on"> Password hata do
       </label>
 
+      <h2 class="form-section">Landing page (optional)</h2>
+      <p class="sub">Tick karo to scan par seedha link nahi, apna page khulega: naam, Call, WhatsApp, Directions aur Save contact.</p>
+      <label class="check">
+        <input type="checkbox" name="landing" value="on"
+               th:checked="${qr != null && qr.landingEnabled}"> Landing page dikhao
+      </label>
+
+      <label for="phone">Phone</label>
+      <input id="phone" name="phone" type="tel" maxlength="32" placeholder="+91 98765 43210"
+             th:value="${qr != null} ? ${qr.phone}">
+
+      <label for="whatsapp">WhatsApp number</label>
+      <input id="whatsapp" name="whatsapp" type="tel" maxlength="32" placeholder="9876543210"
+             th:value="${qr != null} ? ${qr.whatsapp}">
+      <p class="sub">10 digit number ho to 91 khud lag jata hai.</p>
+
+      <label for="mapsUrl">Location (Google Maps link)</label>
+      <input id="mapsUrl" name="mapsUrl" type="text" maxlength="1000" placeholder="https://maps.app.goo.gl/..."
+             th:value="${qr != null} ? ${qr.mapsUrl}">
+
+      <label for="description">Chhota description</label>
+      <textarea id="description" name="description" rows="3" maxlength="500"
+                placeholder="Jaise: Chai, poha aur sandwich. Subah 7 se raat 10."
+                th:text="${qr != null} ? ${qr.description}"></textarea>
+
       <p>
         <button class="btn" type="submit" th:text="${qr != null} ? 'Save changes' : 'Create QR'">Create QR</button>
         <a class="btn ghost" th:href="@{/dashboard}">Cancel</a>

@@ -30,6 +30,7 @@
                 th:text="${qr.active} ? 'Active' : 'Paused'">Active</span>
           <span class="badge paused" th:if="${qr.expired}">Expired</span>
           <span class="badge" th:if="${qr.passwordProtected}">Password</span>
+          <span class="badge" th:if="${qr.landingEnabled}">Landing page</span>
           <span th:if="${qr.expiresAt != null}"
                 th:text="'Expires ' + ${#temporals.format(qr.expiresAt, 'dd MMM yyyy, HH:mm')}">Expires</span>
           <span th:if="${qr.maxScans != null}" th:text="'Limit ' + ${qr.maxScans} + ' scans'">Limit</span>

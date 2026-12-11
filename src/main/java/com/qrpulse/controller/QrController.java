@@ -59,10 +59,15 @@ public class QrController {
                   @RequestParam(required = false) String expiresAt,
                   @RequestParam(required = false) Integer maxScans,
                   @RequestParam(required = false) String password,
+                  @RequestParam(required = false) String landing,
+                  @RequestParam(required = false) String phone,
+                  @RequestParam(required = false) String whatsapp,
+                  @RequestParam(required = false) String mapsUrl,
+                  @RequestParam(required = false) String description,
                   Principal principal, Model model) {
         try {
             qrService.create(principal.getName(), title, url,
-                    options(expiresAt, maxScans, password, false));
+                    options(expiresAt, maxScans, password, false, landing, phone, whatsapp, mapsUrl, description));
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             return "qr-form";
@@ -83,10 +88,16 @@ public class QrController {
                   @RequestParam(required = false) Integer maxScans,
                   @RequestParam(required = false) String password,
                   @RequestParam(required = false) String clearPassword,
+                  @RequestParam(required = false) String landing,
+                  @RequestParam(required = false) String phone,
+                  @RequestParam(required = false) String whatsapp,
+                  @RequestParam(required = false) String mapsUrl,
+                  @RequestParam(required = false) String description,
                   Principal principal, Model model) {
         try {
             qrService.update(id, principal.getName(), title, url,
-                    options(expiresAt, maxScans, password, clearPassword != null));
+                    options(expiresAt, maxScans, password, clearPassword != null,
+                            landing, phone, whatsapp, mapsUrl, description));
         } catch (IllegalArgumentException e) {
             model.addAttribute("error", e.getMessage());
             model.addAttribute("qr", qrService.findOwned(id, principal.getName()).orElseThrow());
@@ -109,7 +120,9 @@ public class QrController {
 
     /** Form ki khaali value ko null maano. */
     private static QrService.Options options(String expiresAt, Integer maxScans,
-                                             String password, boolean clearPassword) {
+                                             String password, boolean clearPassword,
+                                             String landing, String phone, String whatsapp,
+                                             String mapsUrl, String description) {
         LocalDateTime parsed = null;
         if (expiresAt != null && !expiresAt.isBlank()) {
             try {
@@ -119,6 +132,7 @@ public class QrController {
             }
         }
         String pass = (password == null || password.isBlank()) ? null : password;
-        return new QrService.Options(parsed, maxScans, pass, clearPassword);
+        return new QrService.Options(parsed, maxScans, pass, clearPassword,
+                landing != null, phone, whatsapp, mapsUrl, description);
     }
 }

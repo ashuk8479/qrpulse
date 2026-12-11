@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${qr.title})}"></head>
+<body class="landing-body">
+<main class="landing">
+  <section class="landing-card">
+    <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(qr.title, 0, 1))}">Q</div>
+    <h1 th:text="${qr.title}">Business name</h1>
+    <p class="landing-desc" th:if="${qr.description}" th:text="${qr.description}"></p>
+
+    <div class="landing-actions">
+      <a class="lbtn primary" th:if="${telLink}" th:href="${telLink}">Call</a>
+      <a class="lbtn green" th:if="${waLink}" th:href="${waLink}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="lbtn" th:if="${qr.mapsUrl}" th:href="${qr.mapsUrl}" target="_blank" rel="noopener">Directions</a>
+      <a class="lbtn" th:href="@{/p/{c}/vcard(c=${qr.shortCode})}">Save contact</a>
+    </div>
+
+    <a class="landing-site" th:href="${qr.destinationUrl}" target="_blank" rel="noopener"
+       th:text="${#strings.replace(qr.destinationUrl, 'https://', '')}">example.com</a>
+  </section>
+  <p class="landing-foot">Powered by <a th:href="@{/}">QRPulse</a></p>
+</main>
+</body>
+</html>

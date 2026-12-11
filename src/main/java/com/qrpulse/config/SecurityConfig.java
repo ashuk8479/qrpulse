@@ -19,7 +19,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(a -> a
                 // /q/** aur /img/** public hain, kyunki koi bhi scan kar sakta hai
-                .requestMatchers("/login", "/register", "/q/**", "/img/**", "/css/**", "/error").permitAll()
+                .requestMatchers("/login", "/register", "/q/**", "/p/**", "/img/**", "/css/**", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .formLogin(f -> f

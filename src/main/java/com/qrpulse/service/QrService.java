@@ -34,8 +34,9 @@ public class QrService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** QR ke extra option (expiry, limit, password). Form se aata hai. */
-    public record Options(LocalDateTime expiresAt, Integer maxScans, String password, boolean clearPassword) {
+    /** QR ke extra option (expiry, limit, password, landing page). Form se aata hai. */
+    public record Options(LocalDateTime expiresAt, Integer maxScans, String password, boolean clearPassword,
+                          boolean landing, String phone, String whatsapp, String mapsUrl, String description) {
     }
 
     @Transactional
@@ -88,6 +89,11 @@ public class QrService {
         }
         qr.setExpiresAt(o.expiresAt());
         qr.setMaxScans(o.maxScans());
+        qr.setLandingEnabled(o.landing());
+        qr.setPhone(blankToNull(o.phone()));
+        qr.setWhatsapp(blankToNull(o.whatsapp()));
+        qr.setMapsUrl(o.mapsUrl() == null || o.mapsUrl().isBlank() ? null : normalizeUrl(o.mapsUrl()));
+        qr.setDescription(blankToNull(o.description()));
         if (o.clearPassword()) {
             qr.setPasswordHash(null);
         } else if (o.password() != null && !o.password().isBlank()) {
@@ -96,6 +102,10 @@ public class QrService {
             }
             qr.setPasswordHash(passwordEncoder.encode(o.password()));
         }
+    }
+
+    private static String blankToNull(String s) {
+        return (s == null || s.isBlank()) ? null : s.trim();
     }
 
     /** Sirf http/https allow. 'javascript:' jaise links se XSS/phishing rokne ke liye. */

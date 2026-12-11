@@ -46,7 +46,7 @@ h1 { font-size: 1.75rem; letter-spacing: -0.02em; margin: 0 0 6px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 24px; }
 label { display: block; font-weight: 600; margin: 14px 0 6px; }
 input[type=text], input[type=email], input[type=password], input[type=url],
-input[type=number], input[type=datetime-local] {
+input[type=tel], input[type=number], input[type=datetime-local], textarea {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--bg); color: var(--ink); font: inherit; color-scheme: dark;
 }
@@ -98,6 +98,29 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .mini-label { font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .mini-row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 2px; }
 .stats-empty { color: var(--muted); font-size: .875rem; margin: 0; }
+/* Customer landing page (/p/{code}) */
+.landing-body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px 16px; }
+.landing { width: 100%; max-width: 420px; }
+.landing-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  padding: 30px 22px 24px; text-align: center;
+}
+.avatar {
+  width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 14px;
+  display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #1f4fff, #7b5cff);
+}
+.landing-card h1 { font-size: 1.5rem; margin: 0 0 8px; }
+.landing-desc { color: var(--muted); margin: 0 0 18px; }
+.landing-actions { display: grid; gap: 10px; margin-top: 6px; }
+.lbtn {
+  display: block; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--ink); text-decoration: none; font-weight: 700;
+}
+.lbtn.primary { background: #1f4fff; border-color: #1f4fff; color: #fff; }
+.lbtn.green { background: #0f8a4f; border-color: #0f8a4f; color: #fff; }
+.landing-site { display: inline-block; margin-top: 18px; color: var(--muted); font-size: .875rem; word-break: break-all; }
+.landing-foot { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 14px; }
 .admin-h2 { font-size: 1.1rem; margin: 26px 0 10px; }
 .adm-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); }
 .adm-grid .panel { padding: 18px; }

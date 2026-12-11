@@ -31,6 +31,13 @@ Docker nahi hai to Postgres local install karo aur `qrpulse` naam ka database ba
 - Scan limit: itne scans ke baad QR band
 - Password-protected QR: pehle password page, phir redirect
 
+## Step 6 mein kya juda (customer landing page)
+- QR form mein "Landing page" section: phone, WhatsApp, Maps link, description
+- Tick karne par scan se seedha redirect nahi hota, apna page khulta hai (`/q/{code}`)
+- Page par: Call, WhatsApp, Directions, Save contact (vCard), aur original link
+- Seedha share link: `/p/{code}` (scan count nahi badhta)
+- vCard download: `/p/{code}/vcard`. 10 digit number par 91 khud lagta hai
+
 ## Step 5 mein kya juda
 - Admin panel `/admin`: total users, QR codes aur scans; saare users aur QR ki list
 - Tests: `mvn test` (user agent parsing + URL check)
