@@ -1,8 +1,10 @@
 package com.qrpulse.controller;
 
 import com.qrpulse.entity.QrCode;
+import com.qrpulse.repository.FeedbackRepository;
 import com.qrpulse.repository.QrCodeRepository;
 import com.qrpulse.repository.ScanRepository;
+import com.qrpulse.service.FeedbackService;
 import com.qrpulse.service.QrImageService;
 import com.qrpulse.service.ScanService;
 import com.qrpulse.util.VCards;
@@ -27,20 +29,28 @@ public class RedirectController {
     /** Session mein yaad rakhta hai ki is QR ka password sahi daala gaya hai. */
     static final String UNLOCKED_PREFIX = "qr_unlocked_";
 
+    /** Ek visitor ek QR par ek hi feedback de, isliye session mein yaad rakhte hain. */
+    static final String FEEDBACK_SENT_PREFIX = "fb_sent_";
+
     private final QrCodeRepository qrRepo;
     private final ScanRepository scanRepo;
+    private final FeedbackRepository feedbackRepo;
     private final ScanService scanService;
+    private final FeedbackService feedbackService;
     private final QrImageService imageService;
     private final PasswordEncoder passwordEncoder;
     private final String baseUrl;
 
     public RedirectController(QrCodeRepository qrRepo, ScanRepository scanRepo,
-                              ScanService scanService, QrImageService imageService,
+                              FeedbackRepository feedbackRepo, ScanService scanService,
+                              FeedbackService feedbackService, QrImageService imageService,
                               PasswordEncoder passwordEncoder,
                               @Value("${app.base-url}") String baseUrl) {
         this.qrRepo = qrRepo;
         this.scanRepo = scanRepo;
+        this.feedbackRepo = feedbackRepo;
         this.scanService = scanService;
+        this.feedbackService = feedbackService;
         this.imageService = imageService;
         this.passwordEncoder = passwordEncoder;
         this.baseUrl = baseUrl;
@@ -81,7 +91,7 @@ public class RedirectController {
         scanService.record(qr.getId(), truncate(request.getHeader("User-Agent"), 512), clientIp(request));
 
         if (qr.isLandingEnabled()) {
-            addLandingLinks(model, qr);
+            addLandingLinks(model, qr, session);
             return "landing";
         }
 
@@ -121,21 +131,53 @@ public class RedirectController {
 
     /** Landing page ka seedha link (share karne ke liye). Scan count nahi badhta. */
     @GetMapping("/p/{code}")
-    String landing(@PathVariable String code, HttpServletResponse response, Model model) {
+    String landing(@PathVariable String code, HttpServletResponse response,
+                   HttpSession session, Model model) {
         Optional<QrCode> found = qrRepo.findByShortCode(code);
         if (found.isEmpty() || !found.get().isActive() || found.get().isExpired()) {
             response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             model.addAttribute("message", "Ye QR code abhi available nahi hai.");
             return "qr-blocked";
         }
-        addLandingLinks(model, found.get());
+        addLandingLinks(model, found.get(), session);
         return "landing";
     }
 
-    private static void addLandingLinks(Model model, QrCode qr) {
+    /** Rating form. Save ke baad redirect, taaki refresh se dobara save na ho. */
+    @PostMapping("/p/{code}/feedback")
+    String feedback(@PathVariable String code,
+                    @RequestParam(required = false) Integer rating,
+                    @RequestParam(required = false) String comment,
+                    HttpSession session, HttpServletResponse response, Model model) {
+        Optional<QrCode> found = qrRepo.findByShortCode(code);
+        if (found.isEmpty() || !found.get().isActive() || found.get().isExpired()
+                || !found.get().isLandingEnabled()) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            model.addAttribute("message", "Ye QR code abhi available nahi hai.");
+            return "qr-blocked";
+        }
+        try {
+            feedbackService.add(found.get(), rating, comment);
+        } catch (IllegalArgumentException e) {
+            session.setAttribute("fb_error_" + code, e.getMessage());
+            return "redirect:/p/" + code;
+        }
+        session.removeAttribute("fb_error_" + code);
+        session.setAttribute(FEEDBACK_SENT_PREFIX + code, true);
+        return "redirect:/p/" + code;
+    }
+
+    private void addLandingLinks(Model model, QrCode qr, HttpSession session) {
         model.addAttribute("qr", qr);
         model.addAttribute("telLink", VCards.telLink(qr.getPhone()));
         model.addAttribute("waLink", VCards.whatsappLink(qr.getWhatsapp()));
+
+        Double avg = feedbackRepo.averageForQr(qr.getId());
+        model.addAttribute("avgRating", avg == null ? null : Math.round(avg * 10) / 10.0);
+        model.addAttribute("feedbackCount", feedbackRepo.countByQrId(qr.getId()));
+        model.addAttribute("feedbackSent",
+                Boolean.TRUE.equals(session.getAttribute(FEEDBACK_SENT_PREFIX + qr.getShortCode())));
+        model.addAttribute("feedbackError", session.getAttribute("fb_error_" + qr.getShortCode()));
     }
 
     /** "Save contact" button: vCard file. */

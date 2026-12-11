@@ -39,6 +39,24 @@
       <p class="an-label">Browser</p>
       <div id="browserBox" class="stats-empty">Loading…</div>
     </section>
+
+    <section class="panel an-wide">
+      <p class="an-label">Feedback</p>
+      <p class="sub" th:if="${avgRating != null}" th:with="n=${#lists.size(feedbacks)}"
+         th:text="'Average ★ ' + ${#numbers.formatDecimal(avgRating, 1, 1)} + ' / 5 — ' + ${n} + ${n == 1 ? ' rating' : ' ratings'}">Average</p>
+      <p class="stats-empty" th:if="${#lists.isEmpty(feedbacks)}">
+        Abhi koi feedback nahi. Landing page par visitor se rating maango.
+      </p>
+      <div class="fb-list">
+        <article class="fb-item" th:each="f : ${feedbacks}">
+          <div class="fb-head">
+            <span class="fb-stars" th:text="${f.rating} + ' / 5'" th:attr="data-stars=${f.rating}">5 / 5</span>
+            <span class="fb-date" th:text="${#temporals.format(f.createdAt, 'dd MMM yyyy, HH:mm')}">date</span>
+          </div>
+          <p class="fb-text" th:if="${f.comment}" th:text="${f.comment}">comment</p>
+        </article>
+      </div>
+    </section>
   </div>
 </main>
 <script th:inline="javascript">

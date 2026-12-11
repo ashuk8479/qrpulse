@@ -121,6 +121,30 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 .lbtn.green { background: #0f8a4f; border-color: #0f8a4f; color: #fff; }
 .landing-site { display: inline-block; margin-top: 18px; color: var(--muted); font-size: .875rem; word-break: break-all; }
 .landing-foot { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 14px; }
+/* Landing page feedback / rating */
+.landing-feedback { margin-top: 14px; text-align: left; padding: 20px 22px; }
+.landing-rate { display: flex; align-items: baseline; gap: 6px; justify-content: center; margin-bottom: 12px; }
+.rate-big { font-size: 1.5rem; font-weight: 800; }
+.rate-star { color: #f0a24b; font-size: 1.2rem; }
+.rate-count { color: var(--muted); font-size: .875rem; }
+.fb-title { font-size: 1rem; margin: 0 0 10px; text-align: center; }
+.fb-error { color: #c2271d; font-size: .875rem; margin: 0 0 8px; text-align: center; }
+.fb-thanks { color: #0f8a4f; font-weight: 700; text-align: center; margin: 4px 0; }
+.stars-input { display: flex; flex-direction: row-reverse; justify-content: center; gap: 4px; margin-bottom: 12px; }
+.stars-input input { position: absolute; opacity: 0; width: 0; height: 0; }
+.stars-input label { font-size: 1.9rem; line-height: 1; color: var(--line); cursor: pointer; }
+.stars-input input:checked ~ label,
+.stars-input label:hover,
+.stars-input label:hover ~ label { color: #f0a24b; }
+.landing-feedback textarea { margin-bottom: 10px; }
+.landing-feedback .lbtn { width: 100%; text-align: center; }
+.star-badge { color: #8a5a00; border-color: #f0d9a8; }
+.fb-list { display: grid; gap: 12px; margin-top: 12px; }
+.fb-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.fb-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.fb-stars { color: #f0a24b; font-weight: 700; font-size: .875rem; }
+.fb-date { color: var(--muted); font-size: .78rem; }
+.fb-text { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; }
 .admin-h2 { font-size: 1.1rem; margin: 26px 0 10px; }
 .adm-grid { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); }
 .adm-grid .panel { padding: 18px; }

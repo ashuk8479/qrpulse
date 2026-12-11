@@ -1,6 +1,7 @@
 package com.qrpulse.controller;
 
 import com.qrpulse.entity.QrCode;
+import com.qrpulse.repository.FeedbackRepository;
 import com.qrpulse.repository.ScanRepository;
 import com.qrpulse.service.QrService;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,12 +20,15 @@ public class QrController {
 
     private final QrService qrService;
     private final ScanRepository scanRepo;
+    private final FeedbackRepository feedbackRepo;
     private final String baseUrl;
 
     public QrController(QrService qrService, ScanRepository scanRepo,
+                        FeedbackRepository feedbackRepo,
                         @Value("${app.base-url}") String baseUrl) {
         this.qrService = qrService;
         this.scanRepo = scanRepo;
+        this.feedbackRepo = feedbackRepo;
         this.baseUrl = baseUrl;
     }
 
@@ -34,8 +38,18 @@ public class QrController {
         for (Object[] row : scanRepo.countPerQrForOwner(principal.getName())) {
             counts.put((Long) row[0], (Long) row[1]);
         }
+        Map<Long, Double> ratings = new HashMap<>();
+        Map<Long, Long> feedbackCounts = new HashMap<>();
+        for (Object[] row : feedbackRepo.summaryPerQrForOwner(principal.getName())) {
+            Long qrId = (Long) row[0];
+            double avg = ((Number) row[1]).doubleValue();
+            ratings.put(qrId, Math.round(avg * 10) / 10.0);
+            feedbackCounts.put(qrId, ((Number) row[2]).longValue());
+        }
         model.addAttribute("qrs", qrService.listFor(principal.getName()));
         model.addAttribute("counts", counts);
+        model.addAttribute("ratings", ratings);
+        model.addAttribute("feedbackCounts", feedbackCounts);
         model.addAttribute("baseUrl", baseUrl);
         return "dashboard";
     }
@@ -43,8 +57,11 @@ public class QrController {
     @GetMapping("/qr/{id}/analytics")
     String analytics(@PathVariable Long id, Principal principal, Model model) {
         QrCode qr = qrService.findOwned(id, principal.getName()).orElseThrow();
+        Double avg = feedbackRepo.averageForQr(id);
         model.addAttribute("qr", qr);
         model.addAttribute("totalScans", scanRepo.countByQrId(id));
+        model.addAttribute("avgRating", avg == null ? null : Math.round(avg * 10) / 10.0);
+        model.addAttribute("feedbacks", feedbackRepo.findByQrIdOrderByCreatedAtDesc(id));
         model.addAttribute("baseUrl", baseUrl);
         return "analytics";
     }

@@ -2,6 +2,7 @@ package com.qrpulse.service;
 
 import com.qrpulse.entity.AppUser;
 import com.qrpulse.entity.QrCode;
+import com.qrpulse.repository.FeedbackRepository;
 import com.qrpulse.repository.QrCodeRepository;
 import com.qrpulse.repository.ScanRepository;
 import com.qrpulse.repository.UserRepository;
@@ -24,13 +25,15 @@ public class QrService {
     private final QrCodeRepository qrRepo;
     private final UserRepository userRepo;
     private final ScanRepository scanRepo;
+    private final FeedbackRepository feedbackRepo;
     private final PasswordEncoder passwordEncoder;
 
     public QrService(QrCodeRepository qrRepo, UserRepository userRepo, ScanRepository scanRepo,
-                     PasswordEncoder passwordEncoder) {
+                     FeedbackRepository feedbackRepo, PasswordEncoder passwordEncoder) {
         this.qrRepo = qrRepo;
         this.userRepo = userRepo;
         this.scanRepo = scanRepo;
+        this.feedbackRepo = feedbackRepo;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -77,6 +80,7 @@ public class QrService {
     public void delete(Long id, String email) {
         QrCode qr = qrRepo.findByIdAndOwnerEmail(id, email).orElseThrow();
         scanRepo.deleteByQrId(qr.getId());
+        feedbackRepo.deleteByQrId(qr.getId());
         qrRepo.delete(qr);
     }
 

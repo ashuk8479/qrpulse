@@ -38,6 +38,15 @@ Docker nahi hai to Postgres local install karo aur `qrpulse` naam ka database ba
 - Seedha share link: `/p/{code}` (scan count nahi badhta)
 - vCard download: `/p/{code}/vcard`. 10 digit number par 91 khud lagta hai
 
+## Step 7 mein kya juda (feedback / rating)
+- Landing page par rating form: 1-5 star aur optional comment
+- Rating aur average landing page par dikhta hai; `feedback` table mein save hota hai
+- Dashboard par har QR ka `★ average (count)` badge
+- Analytics page par us QR ke saare feedback (rating, comment, date)
+- Ek visitor ek QR par ek hi feedback de sakta hai (session se)
+- QR delete karne par uske feedback bhi delete hote hain
+- Tests: `mvn test` (rating check + comment trim)
+
 ## Step 5 mein kya juda
 - Admin panel `/admin`: total users, QR codes aur scans; saare users aur QR ki list
 - Tests: `mvn test` (user agent parsing + URL check)
@@ -74,6 +83,7 @@ Dhyan rakho:
 ## Aage ke kaam
 1. Extra QR types: WiFi, UPI, vCard
 2. Flyway migrations (schema control)
+3. Forgot password (email se reset link)
 
 ## Note
 Deploy karne ke baad `APP_BASE_URL` environment variable apni live URL pe set karna,

@@ -31,6 +31,8 @@
           <span class="badge paused" th:if="${qr.expired}">Expired</span>
           <span class="badge" th:if="${qr.passwordProtected}">Password</span>
           <span class="badge" th:if="${qr.landingEnabled}">Landing page</span>
+          <span class="badge star-badge" th:if="${feedbackCounts.getOrDefault(qr.id, 0L) > 0}"
+                th:text="'★ ' + ${#numbers.formatDecimal(ratings.getOrDefault(qr.id, 0.0), 1, 1)} + ' (' + ${feedbackCounts.getOrDefault(qr.id, 0L)} + ')'">★ 4.5 (3)</span>
           <span th:if="${qr.expiresAt != null}"
                 th:text="'Expires ' + ${#temporals.format(qr.expiresAt, 'dd MMM yyyy, HH:mm')}">Expires</span>
           <span th:if="${qr.maxScans != null}" th:text="'Limit ' + ${qr.maxScans} + ' scans'">Limit</span>

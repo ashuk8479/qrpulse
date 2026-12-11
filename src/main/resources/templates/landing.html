@@ -18,6 +18,37 @@
     <a class="landing-site" th:href="${qr.destinationUrl}" target="_blank" rel="noopener"
        th:text="${#strings.replace(qr.destinationUrl, 'https://', '')}">example.com</a>
   </section>
+
+  <section class="landing-card landing-feedback">
+    <div class="landing-rate" th:if="${feedbackCount > 0}">
+      <span class="rate-big" th:text="${#numbers.formatDecimal(avgRating, 1, 1)}">4.5</span>
+      <span class="rate-star">★</span>
+      <span class="rate-count" th:with="n=${feedbackCount}"
+            th:text="'(' + ${n} + ${n == 1 ? ' rating' : ' ratings'} + ')'">(3 ratings)</span>
+    </div>
+
+    <p class="fb-thanks" th:if="${feedbackSent}">Shukriya! Aapka feedback mil gaya.</p>
+
+    <form th:unless="${feedbackSent}" th:action="@{/p/{c}/feedback(c=${qr.shortCode})}" method="post">
+      <h2 class="fb-title">How was your experience?</h2>
+      <p class="fb-error" th:if="${feedbackError}" th:text="${feedbackError}">Rating chuno</p>
+      <div class="stars-input">
+        <input type="radio" id="star5" name="rating" value="5" required>
+        <label for="star5" title="5 star">★</label>
+        <input type="radio" id="star4" name="rating" value="4">
+        <label for="star4" title="4 star">★</label>
+        <input type="radio" id="star3" name="rating" value="3">
+        <label for="star3" title="3 star">★</label>
+        <input type="radio" id="star2" name="rating" value="2">
+        <label for="star2" title="2 star">★</label>
+        <input type="radio" id="star1" name="rating" value="1">
+        <label for="star1" title="1 star">★</label>
+      </div>
+      <textarea name="comment" rows="3" maxlength="1000" placeholder="Kuch likhna chaho? (optional)"></textarea>
+      <button class="lbtn primary" type="submit">Send feedback</button>
+    </form>
+  </section>
+
   <p class="landing-foot">Powered by <a th:href="@{/}">QRPulse</a></p>
 </main>
 </body>
